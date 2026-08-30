@@ -1,153 +1,127 @@
 # Trading Education Platform
 
-> A full-stack trading education landing page — built with React 19, Vite, and an Express + PostgreSQL backend.
+A single-page marketing site for a trading-education service — twelve hand-built
+React sections, no UI framework, no component library.
 
-[![React](https://img.shields.io/badge/React-19-61DAFB?logo=react)](https://reactjs.org)
-[![Vite](https://img.shields.io/badge/Vite-8-646CFF?logo=vite)](https://vitejs.dev)
-[![JavaScript](https://img.shields.io/badge/JavaScript-ES2024-F7DF1E?logo=javascript)](https://developer.mozilla.org/en-US/docs/Web/JavaScript)
-[![PostgreSQL](https://img.shields.io/badge/PostgreSQL-Backend-4169E1?logo=postgresql)](https://www.postgresql.org)
+**Stack:** React 19 · Vite · plain CSS · Express (small stats endpoint)
 
----
-
-## Overview
-
-Trading Education Platform is a modern, component-driven landing page for a trading education service. It features a rich set of marketing sections — hero, course experience, live trading showcase, pricing, community, and more — all styled with custom CSS and backed by a lightweight Express API connected to PostgreSQL.
-
----
-
-## Features
-
-- **Hero Section** — Eye-catching headline and call-to-action
-- **How It Works** — Step-by-step onboarding flow visualization
-- **Course Experience** — Detailed breakdown of the curriculum
-- **Live Trading** — Showcase of live trading sessions and tools
-- **Trading Chart** — Interactive or animated trading chart component
-- **Dashboard Preview** — Preview of the student trading dashboard
-- **Philosophy** — Brand philosophy and values section
-- **Founder** — Founder story and credibility section
-- **Pricing** — Tiered pricing plans display
-- **Community** — Community and testimonials section
-- **Trust** — Trust signals, logos, and social proof
-- **Footer CTA** — Final call-to-action
+> **Scope note.** This is a front-end project. The `server/` directory holds a
+> ~40-line Express service exposing one `/api/stats` endpoint that returns
+> hard-coded marketing figures; it opens a PostgreSQL pool but does not currently
+> read from it, and `schema.sql` describes tables the app does not yet use. For
+> backend work, see
+> [PropTrade Tracker](https://github.com/toutoumerch-lab/proptrade-tracker) or
+> [TradeOS](https://github.com/toutoumerch-lab/tradeos).
 
 ---
 
-## Tech Stack
+## What it demonstrates
 
-| Layer | Technology |
-|-------|-----------|
-| **Frontend** | React 19, Vite 8, custom CSS |
-| **Backend** | Node.js, Express 5, PostgreSQL (`pg`) |
-| **Environment** | dotenv |
-| **CORS** | cors middleware |
+The interesting part is the CSS. Every section is styled by hand — no Tailwind,
+no shadcn, no Bootstrap — which means the layout, responsive behaviour, animation
+and visual rhythm are all written rather than composed from a kit.
 
----
+- **One component + one stylesheet per section.** `Hero.jsx` / `Hero.css`,
+  `Pricing.jsx` / `Pricing.css`, and so on, so a section can be changed or removed
+  without touching anything else.
+- **Twelve sections:** hero, how it works, course experience, live trading,
+  trading chart, dashboard preview, philosophy, founder, pricing, community,
+  trust, footer CTA.
+- **No runtime dependencies beyond React.** `package.json` lists exactly `react`
+  and `react-dom`.
 
-## Project Structure
+## Project structure
 
 ```
-trading-education-platform/
-├── client/                     # React + Vite frontend
-│   ├── src/
-│   │   ├── components/         # Page section components
-│   │   │   ├── Hero.jsx / Hero.css
-│   │   │   ├── HowItWorks.jsx / HowItWorks.css
-│   │   │   ├── CourseExperience.jsx / CourseExperience.css
-│   │   │   ├── LiveTrading.jsx / LiveTrading.css
-│   │   │   ├── TradingChart.jsx / TradingChart.css
-│   │   │   ├── DashboardPreview.jsx / DashboardPreview.css
-│   │   │   ├── Philosophy.jsx / Philosophy.css
-│   │   │   ├── Founder.jsx / Founder.css
-│   │   │   ├── Pricing.jsx / Pricing.css
-│   │   │   ├── Community.jsx / Community.css
-│   │   │   ├── Trust.jsx / Trust.css
-│   │   │   └── FooterCTA.jsx / FooterCTA.css
-│   │   ├── App.jsx
-│   │   └── main.jsx
-│   └── package.json
-└── server/                     # Express + PostgreSQL backend
-    ├── index.js                # API server entry point
-        ├── db.js                   # PostgreSQL connection
-            ├── schema.sql              # Database schema
-                └── package.json
-                ```
+client/
+├── src/
+│   ├── App.jsx                 Composes the twelve sections in order
+│   ├── components/
+│   │   ├── Hero.jsx / .css
+│   │   ├── HowItWorks.jsx / .css
+│   │   ├── CourseExperience.jsx / .css
+│   │   ├── LiveTrading.jsx / .css
+│   │   ├── DashboardPreview.jsx / .css
+│   │   ├── Philosophy.jsx / .css
+│   │   ├── Founder.jsx / .css
+│   │   ├── Pricing.jsx / .css
+│   │   ├── Community.jsx / .css
+│   │   ├── Trust.jsx / .css
+│   │   └── FooterCTA.jsx / .css
+│   └── assets/
+└── vite.config.js
 
-                ---
+server/
+├── index.js                    Express app, one endpoint
+├── db.js                       PostgreSQL pool
+└── schema.sql                  Table definitions (not yet used by the API)
+```
 
-                ## Getting Started
+## Getting started
 
-                ### Prerequisites
+**Prerequisites:** Node 20+.
 
-                - Node.js >= 18
-                - PostgreSQL database
+```bash
+git clone https://github.com/toutoumerch-lab/trading-education-platform.git
+cd trading-education-platform
 
-                ### Installation
+# Client
+cd client
+npm install
+npm run dev          # http://localhost:5173
+```
 
-                1. **Clone the repository**
+The client renders standalone. Run the API only if you want `/api/stats` live:
 
-                ```bash
-                git clone https://github.com/toutoumerch-lab/trading-education-platform.git
-                cd trading-education-platform
-                ```
+```bash
+cd server
+cp .env.example .env
+npm install
+node index.js        # http://localhost:5000
+```
 
-                2. **Install client dependencies**
+## Environment variables
 
-                ```bash
-                cd client && npm install
-                ```
+`server/.env` — see `server/.env.example`.
 
-                3. **Install server dependencies**
+| Variable | Required | Default | Description |
+|---|---|---|---|
+| `PORT` | no | `5000` | HTTP port |
+| `DB_HOST` | no | `localhost` | PostgreSQL host |
+| `DB_PORT` | no | `5432` | PostgreSQL port |
+| `DB_NAME` | no | `roberta_trading` | Database name |
+| `DB_USER` | no | `postgres` | Database user |
+| `DB_PASSWORD` | yes (if the API runs) | — | No default; the pool previously fell back to `postgres` |
 
-                ```bash
-                cd ../server && npm install
-                ```
+## API
 
-                4. **Configure environment variables**
+| Method | Path | Response |
+|---|---|---|
+| `GET` | `/api/stats` | `{ tradersTrained, yearsExperience, activeMembers }` — currently constants |
 
-                Create a `.env` file in the `server/` directory:
+## Scripts
 
-                ```env
-                DATABASE_URL=postgresql://user:password@localhost:5432/trading_edu
-                PORT=3001
-                ```
+```bash
+npm run dev       # Vite dev server
+npm run build     # Production bundle to client/dist
+npm run preview   # Serve the built bundle
+npm run lint      # ESLint
+```
 
-                5. **Initialize the database**
+## Deployment
 
-                ```bash
-                psql -d your_database -f server/schema.sql
-                ```
+`client/dist` is a static bundle — deploy to any static host. The API, if used,
+needs a Node 20 runtime and the environment above.
 
-                6. **Start the development servers**
+CI runs lint and a production build for the client on every push and pull request.
 
-                ```bash
-                # Start backend
-                cd server && node index.js
+## Roadmap
 
-                # Start frontend (new terminal)
-                cd client && npm run dev
-                ```
+Turning the stub into a real backend is the obvious next step:
 
-                The client will be available at `http://localhost:5173` and the API at `http://localhost:3001`.
-
-                ---
-
-                ## Available Scripts (Client)
-
-                | Command | Description |
-                |---------|-------------|
-                | `npm run dev` | Start the Vite development server |
-                | `npm run build` | Build for production |
-                | `npm run preview` | Preview the production build |
-                | `npm run lint` | Lint source files |
-
-                ---
-
-                ## License
-
-                This project is licensed under the [MIT License](LICENSE).
-
-                ---
-
-                ## Author
-
-                **toutoumerch-lab** — educating the next generation of traders.
+- Serve `/api/stats` from the database instead of constants
+- Add the waitlist / contact capture the CTA sections imply, with validation and
+  rate limiting
+- Use the `users`, `trades` and `courses` tables `schema.sql` already defines, or
+  remove them
+- Accessibility pass: focus states, reduced-motion handling, heading order
