@@ -1,36 +1,49 @@
 import React, { useRef, useEffect, useState } from 'react';
 import './TradingChart.css';
 
+/**
+ * Seed the chart with 60 minutes of synthetic price action.
+ *
+ * Uses Math.random and Date.now, so it must not run during render — React may
+ * re-render a component any number of times and would produce a different
+ * series each time. It lives at module scope and is invoked from a lazy
+ * useState initialiser, which React calls exactly once per mount.
+ */
+const generateData = () => {
+  let price = 4120.50;
+  const now = Date.now();
+  const data = [];
+  for (let i = 0; i < 60; i++) {
+    const volatility = 4;
+    price += (Math.random() - 0.45) * volatility;
+    data.push({
+      x: i,
+      price,
+      volume: 20 + Math.random() * 80,
+      time: new Date(now - (60 - i) * 60000).toLocaleTimeString([], {
+        hour: '2-digit',
+        minute: '2-digit',
+      }),
+    });
+  }
+  return data;
+};
+
 const TradingChart = () => {
   const canvasRef = useRef(null);
   const containerRef = useRef(null);
   const [hoverData, setHoverData] = useState(null);
   const [dimensions, setDimensions] = useState({ width: 600, height: 400 });
 
-  // Data generation
-  const generateData = () => {
-    let price = 4120.50;
-    const data = [];
-    for (let i = 0; i < 60; i++) {
-        const volatility = 4;
-        const change = (Math.random() - 0.45) * volatility;
-        price += change;
-        data.push({
-            x: i,
-            price: price,
-            volume: 20 + Math.random() * 80,
-            time: new Date(Date.now() - (60 - i) * 60000).toLocaleTimeString([], {hour: '2-digit', minute:'2-digit'})
-        });
-    }
-    return data;
-  };
+  const [initialData] = useState(generateData);
+  const lastPrice = initialData[initialData.length - 1].price;
 
-  const chartData = useRef(generateData());
+  const chartData = useRef(initialData);
   const animationRef = useRef(null);
-  const targetPriceRef = useRef(chartData.current[chartData.current.length - 1].price);
-  const currentPriceRef = useRef(chartData.current[chartData.current.length - 1].price);
+  const targetPriceRef = useRef(lastPrice);
+  const currentPriceRef = useRef(lastPrice);
   const offsetRef = useRef(0);
-  const [displayPrice, setDisplayPrice] = useState(targetPriceRef.current);
+  const [displayPrice, setDisplayPrice] = useState(lastPrice);
 
   // Resize handler
   useEffect(() => {
